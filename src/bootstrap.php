@@ -8,6 +8,7 @@ use App\Controller\CheckoutController;
 use App\Controller\ErrorController;
 use App\Controller\HomeController;
 use App\Core\Data;
+use App\Core\Request;
 use App\Core\Router;
 use App\Core\Session;
 use App\Core\View;
@@ -51,7 +52,16 @@ $catalog = new CatalogController($view, $products, $errors);
 $basket = new CartController($view, $session, $products, $cart, $errors);
 $controllers = [
     'HomeController' => $home,
-    'CatalogController' => $catalog,
+    'CatalogController' => new class($catalog, new Request($_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['REQUEST_URI'] ?? '/', $_GET, $_POST)) {
+        public function __construct(private CatalogController $catalog, private Request $request)
+        {
+        }
+
+        public function index(): void
+        {
+            $this->catalog->index($this->request);
+        }
+    },
     'ErrorController' => $errors,
 ];
 
@@ -83,12 +93,12 @@ $router->add('GET', '/product/{id}', $catalog->show(...));
 $router->add('GET', '/shop-logo', $home->logo(...));
 
 $router->add('GET', '/cart', $basket->index(...));
-$router->add('POST', '/cart/add', $basket->add(...));
-$router->add('POST', '/cart/update', $basket->update(...));
-$router->add('POST', '/cart/remove', $basket->remove(...));
+$router->add('POST', '/cart/add', static fn () => $basket->add(Request::fromGlobals()));
+$router->add('POST', '/cart/update', static fn () => $basket->update(Request::fromGlobals()));
+$router->add('POST', '/cart/remove', static fn () => $basket->remove(Request::fromGlobals()));
 
 $router->add('GET', '/checkout', $checkout->index(...));
-$router->add('POST', '/checkout', $checkout->submit(...));
-$router->add('GET', '/checkout/success', $checkout->success(...));
+$router->add('POST', '/checkout', static fn () => $checkout->submit(Request::fromGlobals()));
+$router->add('GET', '/checkout/success', static fn () => $checkout->success(Request::fromGlobals()));
 
 return $router;

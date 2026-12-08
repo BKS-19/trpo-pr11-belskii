@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Core\Request;
 use App\Core\Session;
 use App\Core\View;
 use App\Service\CartService;
@@ -29,9 +30,9 @@ final class CheckoutController
         $this->show($this->validator->values([]), [], $this->cart->summary($this->session->cart()));
     }
 
-    public function submit(): void
+    public function submit(Request $request): void
     {
-        if (!$this->session->validToken($_POST['_token'] ?? null)) {
+        if (!$this->session->validToken($request->form['_token'] ?? null)) {
             $this->errors->forbidden();
             return;
         }
@@ -43,7 +44,7 @@ final class CheckoutController
             return;
         }
 
-        $values = $this->validator->values($_POST);
+        $values = $this->validator->values($request->form);
         $errors = $this->validator->errors($values, $this->methods);
 
         if ($errors !== []) {
@@ -64,9 +65,9 @@ final class CheckoutController
         header('Location: /checkout/success?order=' . rawurlencode($order->id), true, 303);
     }
 
-    public function success(): void
+    public function success(Request $request): void
     {
-        $id = $_GET['order'] ?? null;
+        $id = $request->queryString('order');
 
         if (!is_string($id) || $id !== $this->session->lastOrder()) {
             $this->errors->notFound();

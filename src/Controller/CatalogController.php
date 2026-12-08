@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Core\Request;
 use App\Core\View;
 use App\Repository\ProductRepository;
 
@@ -16,10 +17,10 @@ final class CatalogController
     ) {
     }
 
-    public function index(): void
+    public function index(Request $request): void
     {
-        $category = is_string($_GET['category'] ?? null) ? trim($_GET['category']) : '';
-        $sort = ($_GET['sort'] ?? '') === 'price' ? 'price' : 'name';
+        $category = trim($request->queryString('category') ?? '');
+        $sort = $request->queryString('sort') === 'price' ? 'price' : 'name';
 
         $this->view->render('catalog/index', [
             'title' => 'Каталог',

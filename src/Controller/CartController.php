@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Core\Request;
 use App\Core\Session;
 use App\Core\View;
 use App\Repository\ProductRepository;
@@ -26,29 +27,29 @@ final class CartController
         $this->show();
     }
 
-    public function add(): void
+    public function add(Request $request): void
     {
-        $this->change('add');
+        $this->change('add', $request->form);
     }
 
-    public function update(): void
+    public function update(Request $request): void
     {
-        $this->change('update');
+        $this->change('update', $request->form);
     }
 
-    public function remove(): void
+    public function remove(Request $request): void
     {
-        $this->change('remove');
+        $this->change('remove', $request->form);
     }
 
-    private function change(string $action): void
+    private function change(string $action, array $input): void
     {
-        if (!$this->session->validToken($_POST['_token'] ?? null)) {
+        if (!$this->session->validToken($input['_token'] ?? null)) {
             $this->errors->forbidden();
             return;
         }
 
-        $id = filter_var($_POST['product_id'] ?? null, FILTER_VALIDATE_INT);
+        $id = filter_var($input['product_id'] ?? null, FILTER_VALIDATE_INT);
         $product = $id === false ? null : $this->products->find($id);
 
         if ($product === null) {
@@ -69,7 +70,7 @@ final class CartController
                 'update' => $this->cart->set(
                     $cart,
                     $product,
-                    (int) filter_var($_POST['quantity'] ?? null, FILTER_VALIDATE_INT)
+                    (int) filter_var($input['quantity'] ?? null, FILTER_VALIDATE_INT)
                 ),
                 'remove' => $this->cart->remove($cart, $product),
             };
