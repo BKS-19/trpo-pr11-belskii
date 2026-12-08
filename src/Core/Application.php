@@ -26,6 +26,9 @@ final class Application
 
     public function run(Request $request): void
     {
+        header('X-Content-Type-Options: nosniff');
+        header("Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+
         try {
             $router = $this->buildRouter($request);
             $router->dispatch($request->method, $request->uri);

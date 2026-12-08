@@ -21,7 +21,7 @@ final class Data
 
     public static function csv(string $path): array
     {
-        $file = fopen($path, 'rb');
+        $file = is_readable($path) ? fopen($path, 'rb') : false;
 
         if ($file === false) {
             throw new RuntimeException('Не удалось прочитать таблицу.');
@@ -29,6 +29,10 @@ final class Data
 
         try {
             $columns = fgetcsv($file, 0, ';', '"', '');
+
+            if ($columns === false || $columns === [null]) {
+                throw new RuntimeException('В таблице нет заголовков.');
+            }
             $rows = [];
 
             $columns[0] = preg_replace('/^\xEF\xBB\xBF/', '', $columns[0]);

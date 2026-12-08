@@ -14,17 +14,16 @@ final class CartService
     {
     }
 
-    public function add(array $cart, Product $product): array
+    public function add(array $cart, Product $product, int $quantity = 1): array
     {
-        return $this->set($cart, $product, ($cart[$product->id] ?? 0) + 1);
+        $this->validateQuantity($quantity);
+
+        return $this->set($cart, $product, ($cart[$product->id] ?? 0) + $quantity);
     }
 
     public function set(array $cart, Product $product, int $quantity): array
     {
-        if ($quantity < 1 || $quantity > 999) {
-            throw new InvalidArgumentException('Количество должно быть целым числом от 1 до 999.');
-        }
-
+        $this->validateQuantity($quantity);
         $cart[$product->id] = $quantity;
 
         return $cart;
@@ -57,5 +56,12 @@ final class CartService
         }
 
         return ['items' => $items, 'count' => $count, 'total' => $total];
+    }
+
+    private function validateQuantity(int $quantity): void
+    {
+        if ($quantity < 1 || $quantity > 999) {
+            throw new InvalidArgumentException('Количество должно быть целым числом от 1 до 999.');
+        }
     }
 }

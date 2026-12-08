@@ -61,7 +61,13 @@ final class CartController
 
         try {
             $cart = match ($action) {
-                'add' => $this->cart->add($cart, $product),
+                'add' => $this->cart->add(
+                    $cart,
+                    $product,
+                    array_key_exists('quantity', $input)
+                        ? (int) filter_var($input['quantity'], FILTER_VALIDATE_INT)
+                        : 1
+                ),
                 'update' => $this->cart->set(
                     $cart,
                     $product,
