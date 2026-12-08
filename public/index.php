@@ -2,5 +2,10 @@
 
 declare(strict_types=1);
 
-$router = require dirname(__DIR__) . '/src/bootstrap.php';
-$router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
+use App\Core\Application;
+use App\Core\Request;
+
+$root = dirname(__DIR__);
+require $root . '/src/bootstrap.php';
+
+(new Application($root))->run(Request::fromGlobals());

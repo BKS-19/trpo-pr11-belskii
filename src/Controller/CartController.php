@@ -44,11 +44,6 @@ final class CartController
 
     private function change(string $action, array $input): void
     {
-        if (!$this->session->validToken($input['_token'] ?? null)) {
-            $this->errors->forbidden();
-            return;
-        }
-
         $id = filter_var($input['product_id'] ?? null, FILTER_VALIDATE_INT);
         $product = $id === false ? null : $this->products->find($id);
 

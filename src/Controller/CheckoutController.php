@@ -32,11 +32,6 @@ final class CheckoutController
 
     public function submit(Request $request): void
     {
-        if (!$this->session->validToken($request->form['_token'] ?? null)) {
-            $this->errors->forbidden();
-            return;
-        }
-
         $summary = $this->cart->summary($this->session->cart());
 
         if ($summary['items'] === []) {

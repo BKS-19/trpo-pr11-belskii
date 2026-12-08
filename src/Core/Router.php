@@ -8,8 +8,10 @@ final class Router
 {
     private array $routes = [];
 
-    public function __construct(private \Closure $notFound)
-    {
+    public function __construct(
+        private \Closure $notFound,
+        private \Closure $methodNotAllowed
+    ) {
     }
 
     public function add(string $method, string $path, callable $action): void
@@ -39,8 +41,7 @@ final class Router
 
         if ($allowed !== []) {
             header('Allow: ' . implode(', ', array_unique($allowed)));
-            http_response_code(405);
-            echo 'Метод не поддерживается';
+            ($this->methodNotAllowed)();
             return;
         }
 
